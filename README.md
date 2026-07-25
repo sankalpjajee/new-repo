@@ -66,6 +66,53 @@ Crossref, DBLP) and the search budget was exhausted mid-run. Consequently:
 Full resolution against arXiv/OpenAlex/Crossref from an unblocked network is required before any of
 this is submitted anywhere.
 
+## Implementation
+
+A reference implementation of a layer whose heads run **different operators**, not just
+different projections.
+
+```bash
+pip install -r requirements.txt
+python3 demo.py          # side-by-side diagnostics
+python3 -m pytest tests/ -q
+```
+
+```python
+from plural_attention import PluralAttention, HeadGroup
+
+# Rung 0 -- what every production LLM has: one operator, 8 projections
+vanilla = PluralAttention(256, 32, [HeadGroup("softmax", 8)])
+
+# Rung 4 -- four operators in one layer
+plural = PluralAttention(256, 32, [
+    HeadGroup("softmax", 2),
+    HeadGroup("sigmoid", 2),            # may decline to attend; needs no sink
+    HeadGroup("entmax",  2),            # learnable alpha; emits exact zeros
+    HeadGroup("softmax", 2, window=16), # Rung 2: a mask, not a new operator
+])
+```
+
+Measured at init on random input, the operators are demonstrably not interchangeable:
+
+| head group | row mass | mass sd | entropy | sink | exact zeros |
+| --- | --- | --- | --- | --- | --- |
+| softmax | 1.000 | 0.000 | 3.854 | 0.035 | 0.0% |
+| sigmoid | 0.532 | 0.301 | 3.855 | **0.008** | 0.0% |
+| entmax | 1.000 | 0.000 | **2.710** | 0.034 | **49.5%** |
+| softmax w=16 | 1.000 | 0.000 | 2.689 | 0.070 | 0.0% |
+
+Softmax row mass is pinned to exactly 1.0 with zero variance and cannot emit a single true
+zero; sigmoid spends variable mass and drops sink mass 4x; entmax zeroes out half the visible
+context. Statistics count **visible positions only** — masked entries are zero under every
+operator, so including them would report the mask instead of the mechanism.
+
+`plural_attention/budget.py` refuses to compare arms that are not matched on parameters and
+total head dimension, because the survey's central methodological finding is that nobody runs
+that control (`notes/open-problems.md`, E2/E3).
+
+**This is the instrument, not a result.** Nothing here shows plural attention *works* — that
+requires the matched training run, which may well come out negative.
+
 ## The 14 survey dimensions
 
 Theoretical limits of softmax attention · multi-head anatomy (redundancy vs. specialization) ·
