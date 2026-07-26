@@ -1,0 +1,69 @@
+{
+  "args": {
+    "corpus": "/tmp/claude-0/-home-user-new-repo/ca77c2ee-fc6b-5705-94aa-a2ec93475bd3/scratchpad/tinyshakespeare.txt",
+    "steps": 20,
+    "batch_size": 24,
+    "lr": 0.0003,
+    "d_model": 128,
+    "head_dim": 32,
+    "n_layer": 2,
+    "seeds": [
+      0
+    ],
+    "arms": [
+      "A all-softmax (Rung 0)",
+      "B softmax+sigmoid (Rung 4)",
+      "C softmax+entmax+sigmoid (Rung 4)",
+      "D all-entmax (one non-softmax op)",
+      "E softmax+windowed (Rung 2 CONTROL)"
+    ],
+    "out": "/home/user/new-repo/experiments/matched_arms.json"
+  },
+  "results": [
+    {
+      "arm": "A all-softmax (Rung 0)",
+      "params": 445056,
+      "val_loss": 45.07321421305338,
+      "val_ppl": 3.758791312069104e+19,
+      "seconds": 24.263477563858032,
+      "config": "4xsoftmax",
+      "seed": 0
+    },
+    {
+      "arm": "B softmax+sigmoid (Rung 4)",
+      "params": 445056,
+      "val_loss": 43.306605402628584,
+      "val_ppl": 6.424210402880068e+18,
+      "seconds": 27.68151831626892,
+      "config": "2xsoftmax + 2xsigmoid",
+      "seed": 0
+    },
+    {
+      "arm": "C softmax+entmax+sigmoid (Rung 4)",
+      "params": 445058,
+      "val_loss": 44.37887344360352,
+      "val_ppl": 1.877153768471947e+19,
+      "seconds": 113.57649874687195,
+      "config": "2xsoftmax + 1xentmax + 1xsigmoid",
+      "seed": 0
+    },
+    {
+      "arm": "D all-entmax (one non-softmax op)",
+      "params": 445064,
+      "val_loss": 47.21892801920573,
+      "val_ppl": 3.213067728154802e+20,
+      "seconds": 116.12287974357605,
+      "config": "4xentmax",
+      "seed": 0
+    },
+    {
+      "arm": "E softmax+windowed (Rung 2 CONTROL)",
+      "params": 445056,
+      "val_loss": 43.98123728434245,
+      "val_ppl": 1.2612717249281376e+19,
+      "seconds": 41.86368703842163,
+      "config": "2xsoftmax + 2xsoftmax(w=32)",
+      "seed": 0
+    }
+  ]
+}

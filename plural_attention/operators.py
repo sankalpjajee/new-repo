@@ -121,9 +121,12 @@ class SigmoidOp(AttentionOp):
         self.bias_scale = bias_scale
 
     def forward(self, scores, keep):
-        n = int(keep[-1].sum().item()) if keep.numel() else scores.shape[-1]
-        bias = -self.bias_scale * math.log(max(n, 1))
-        w = torch.sigmoid(scores + bias)
+        # -log(n) with n the number of positions this query can actually see.
+        # Using the per-row count rather than the full sequence length keeps the
+        # bias correct under causal and windowed masks, and makes this operator
+        # agnostic to the shape of `keep` (2-D [T,S] or broadcast [B,1,T,S]).
+        n = keep.sum(dim=-1, keepdim=True).clamp_min(1).to(scores.dtype)
+        w = torch.sigmoid(scores - self.bias_scale * torch.log(n))
         return w.masked_fill(~keep, 0.0)
 
 
@@ -142,8 +145,15 @@ class EntmaxOp(AttentionOp):
     in 2019 at small scale. That remains the entire prior art.
     """
 
-    def __init__(self, n_heads: int, init_alpha: float = 1.5, learnable: bool = True):
+    def __init__(
+        self,
+        n_heads: int,
+        init_alpha: float = 1.5,
+        learnable: bool = True,
+        n_iter: int = 30,
+    ):
         super().__init__()
+        self.n_iter = n_iter
         a = torch.full((n_heads,), float(init_alpha))
         if learnable:
             self.alpha = nn.Parameter(a)
@@ -154,7 +164,7 @@ class EntmaxOp(AttentionOp):
         # Masked positions get a very negative score, which entmax maps to exact 0.
         scores = scores.masked_fill(~keep, NEG_INF)
         alpha = self.alpha.clamp(1.01, 2.0).view(1, -1, 1, 1)
-        return entmax_bisect(scores, alpha=alpha)
+        return entmax_bisect(scores, alpha=alpha, n_iter=self.n_iter)
 
 
 class DifferentialOp(AttentionOp):
