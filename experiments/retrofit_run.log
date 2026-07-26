@@ -1,0 +1,45 @@
+corpus: 1,003,854 train bytes / 111,540 val bytes
+training 842,496 params for 4000 steps ...
+  step   200/4000  train loss 3.2004  35s  (173 ms/step)
+  step   400/4000  train loss 2.4986  70s  (175 ms/step)
+  step   600/4000  train loss 2.3443  411s  (686 ms/step)
+  step   800/4000  train loss 2.1233  447s  (558 ms/step)
+  step  1000/4000  train loss 1.9776  483s  (483 ms/step)
+  step  1200/4000  train loss 1.8487  519s  (433 ms/step)
+  step  1400/4000  train loss 1.7967  556s  (397 ms/step)
+  step  1600/4000  train loss 1.7023  592s  (370 ms/step)
+  step  1800/4000  train loss 1.7000  626s  (348 ms/step)
+  step  2000/4000  train loss 1.6722  660s  (330 ms/step)
+  step  2200/4000  train loss 1.5474  695s  (316 ms/step)
+  step  2400/4000  train loss 1.5825  729s  (304 ms/step)
+  step  2600/4000  train loss 1.5530  763s  (293 ms/step)
+  step  2800/4000  train loss 1.5803  796s  (284 ms/step)
+  step  3000/4000  train loss 1.4868  830s  (277 ms/step)
+  step  3200/4000  train loss 1.5132  864s  (270 ms/step)
+  step  3400/4000  train loss 1.5278  897s  (264 ms/step)
+  step  3600/4000  train loss 1.4844  931s  (259 ms/step)
+  step  3800/4000  train loss 1.4633  965s  (254 ms/step)
+  step  4000/4000  train loss 1.4636  999s  (250 ms/step)
+
+BEFORE (softmax, as trained):  loss 1.6668   ppl 5.29
+
+  softmax (identity check)           loss  1.6668   ppl       5.29   delta      +0.00
+  entmax a=1.01 (~softmax)           loss  1.6670   ppl       5.30   delta      +0.00
+  entmax a=1.10                      loss  1.7156   ppl       5.56   delta      +0.26
+  entmax a=1.25                      loss  1.9028   ppl       6.70   delta      +1.41
+  entmax a=1.50                      loss  2.2805   ppl       9.78   delta      +4.49
+  entmax a=2.00 (sparsemax)          loss  2.8835   ppl      17.88   delta     +12.58
+  entmax a=1.50, half heads          loss  1.9704   ppl       7.17   delta      +1.88
+  sigmoid, all heads                 loss  4.0901   ppl      59.74   delta     +54.45
+  sigmoid, half heads                loss  3.4534   ppl      31.61   delta     +26.31
+  relu/L, all heads                  loss  3.5737   ppl      35.65   delta     +30.35
+  entmax a=1.5, layer 0 only         loss  2.0226   ppl       7.56   delta      +2.26
+  entmax a=1.5, layer 1 only         loss  1.8384   ppl       6.29   delta      +0.99
+  entmax a=1.5, layer 2 only         loss  1.7084   ppl       5.52   delta      +0.23
+  entmax a=1.5, layer 3 only         loss  1.7144   ppl       5.55   delta      +0.26
+  sigmoid, layer 0 only              loss  2.4693   ppl      11.81   delta      +6.52
+  sigmoid, layer 1 only              loss  3.8714   ppl      48.01   delta     +42.72
+  sigmoid, layer 2 only              loss  4.0081   ppl      55.04   delta     +49.75
+  sigmoid, layer 3 only              loss  2.4582   ppl      11.68   delta      +6.39
+
+wrote /home/user/new-repo/experiments/results.json
